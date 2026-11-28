@@ -1,0 +1,6 @@
+# Dependencies of demo/export_artifacts.py (Python 3.11). numpy / scipy / Pillow match the backend
+# so the exported index is consumed by the same library versions that produced it.
+numpy==2.2.6
+scipy==1.17.1
+pillow==11.3.0
+matplotlib==3.10.3

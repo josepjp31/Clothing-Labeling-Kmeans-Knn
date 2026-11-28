@@ -1,0 +1,9 @@
+# Runtime dependencies (Python 3.11). numpy / scipy / Pillow must match demo/requirements-export.txt.
+# scipy is required by src/KNN.py (scipy.spatial.distance.cdist).
+fastapi==0.115.12
+uvicorn[standard]==0.34.3
+pydantic==2.11.7
+python-multipart==0.0.20
+numpy==2.2.6
+scipy==1.17.1
+pillow==11.3.0

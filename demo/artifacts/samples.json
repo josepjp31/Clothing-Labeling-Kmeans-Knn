@@ -1,0 +1,75 @@
+{
+  "samples": [
+    {
+      "id": "33505",
+      "name": "Pink dress",
+      "shape": "Dresses",
+      "colors": [
+        "Pink",
+        "White"
+      ]
+    },
+    {
+      "id": "41227",
+      "name": "Blue flip-flops",
+      "shape": "Flip Flops",
+      "colors": [
+        "Blue",
+        "White"
+      ]
+    },
+    {
+      "id": "34779",
+      "name": "Black handbag",
+      "shape": "Handbags",
+      "colors": [
+        "Black",
+        "Pink",
+        "White"
+      ]
+    },
+    {
+      "id": "14348",
+      "name": "Orange heels",
+      "shape": "Heels",
+      "colors": [
+        "Orange",
+        "White"
+      ]
+    },
+    {
+      "id": "27938",
+      "name": "Grey jeans",
+      "shape": "Jeans",
+      "colors": [
+        "Grey"
+      ]
+    },
+    {
+      "id": "57475",
+      "name": "Brown sandals",
+      "shape": "Sandals",
+      "colors": [
+        "Brown",
+        "Grey"
+      ]
+    },
+    {
+      "id": "14045",
+      "name": "Purple shirt",
+      "shape": "Shirts",
+      "colors": [
+        "Purple",
+        "White"
+      ]
+    },
+    {
+      "id": "16803",
+      "name": "White shorts",
+      "shape": "Shorts",
+      "colors": [
+        "White"
+      ]
+    }
+  ]
+}

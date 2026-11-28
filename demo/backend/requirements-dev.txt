@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==8.4.1
+httpx==0.28.1
+# Only used to import src/my_labeling.py and compare the ported retrieval functions with the originals
+matplotlib==3.10.3

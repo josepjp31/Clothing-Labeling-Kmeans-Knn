@@ -1,0 +1,15 @@
+# Used by BuildKit for demo/backend/Dockerfile (build context = repository root).
+# Only what the image copies is sent to the builder.
+*
+!src/Kmeans.py
+!src/KNN.py
+!src/utils.py
+!demo/backend/requirements.txt
+!demo/backend/app/**
+!demo/artifacts/knn_index.npz
+!demo/artifacts/catalog.npz
+!demo/artifacts/catalog_index.json
+!demo/artifacts/samples.json
+!demo/artifacts/benchmarks.json
+!demo/artifacts/thumbs/**
+**/__pycache__
