@@ -1,4 +1,4 @@
-__authors__ = ['1710404','1714533','1713947']
+__authors__ = ['Josep Montoro Pascual','Roger Salcedo Roquet','Alejandro Zorrilla Bejarano']
 __group__ = '74'
 
 from utils_data import read_dataset, read_extended_dataset, crop_images, visualize_retrieval, Plot3DCloud, visualize_k_means
