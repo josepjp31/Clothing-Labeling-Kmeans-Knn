@@ -355,7 +355,7 @@ The comparison shows that while the search on full images gives satisfactory res
 
 ##### Analysis of the KNN results
 
-> **⚠️ Correction (see [section 7](#7-evaluation-corrections-errata)).** The claims that K=2 is optimal, that accuracy reaches 100 %, and that cropped images are not recommended for KNN were drawn from the original (affected) runs and are **superseded**. What still holds: on `test_imgs`, raw features reach ~90 % with any metric, far above the other feature types (see section 7.4).
+> **⚠️ Correction (see [section 7](#7-evaluation-corrections-errata)).** The claims that K=2 is optimal, that accuracy reaches 100 %, and that cropped images are not recommended for KNN were drawn from the original (affected) runs and are **superseded**. What still holds: on `test_imgs`, raw features reach 86–89 % with any metric, far above the other feature types (see section 7.4).
 
 The results show that parameter selection is decisive for KNN performance. The optimal configuration is **K=2 with RAW features and Euclidean or Manhattan metric**, reaching 100 % accuracy with execution times below one second. This combination optimizes both accuracy and speed.
 
@@ -364,7 +364,7 @@ A clear pattern appears: as K increases, accuracy decreases significantly. This 
 Among the least effective combinations, `mean_rgb` or `grayscale_mean` features with the cosine metric perform exceptionally poorly (11.11 % accuracy) with high execution times, and stay consistently low regardless of K — some parameter combinations can completely invalidate the algorithm. In contrast, RAW features behave robustly and consistently with all the evaluated metrics, especially at low K values. This reliability, combined with minimal execution times, makes them the most suitable option for practical KNN image classification.
 
 - **Impact of cropping:** the `img_cropped` results confirm that using KNN with cropped images is not recommended: the loss of spatial information drastically reduces reliability, even though processing times are shorter.
-- **`test_imgs`:** the three configurations with RAW features keep an accuracy consistently above 90 %. The cosine metric, except with RAW features, stays around 10 %. Execution times are uniform, with a single exception: a significant spike between K=7 and K=9.
+- **`test_imgs`:** the three configurations with RAW features keep an accuracy consistently above 90 %. *(Before the correction: see [section 7](#7-evaluation-corrections-errata).)* The cosine metric, except with RAW features, stays around 10 %. Execution times are uniform, with a single exception: a significant spike between K=7 and K=9.
 - **Final conclusion:** careful parameter selection is critical. The key to success is simplicity: low K, RAW features and traditional metrics offer the best balance of accuracy, speed and reliability.
 
 #### 2.2.5 `compare_find_bestK_heuristics`
@@ -540,7 +540,7 @@ The menu acts as a bridge between the user and the functions described in sectio
 
 Throughout this project we explored two artificial intelligence techniques for automatic labeling of clothing items: supervised learning with KNN for shape classification, and unsupervised learning with K-Means for dominant color extraction.
 
-**KNN** showed high accuracy with `raw` features combined with Euclidean or Manhattan distances. With K=2 and raw features it reached 100 % accuracy on the extended dataset and more than 90 % on the test set. This shows that simple but informative representations can be very effective. When images are cropped, however, KNN performance worsens considerably because essential parts of the shape are lost.
+**KNN** showed high accuracy with `raw` features combined with Euclidean or Manhattan distances. With K=2 and raw features it reached 100 % accuracy on the extended dataset and more than 90 % on the test set. *(Before the correction: see [section 7](#7-evaluation-corrections-errata).)* This shows that simple but informative representations can be very effective. When images are cropped, however, KNN performance worsens considerably because essential parts of the shape are lost.
 
 For **K-Means**, the quantitative analysis identified the optimal configurations for color extraction. Cropped images gave better results, with a mean accuracy of 64.91 % using random initialization. The best initialization methods were k-means++ (good balance of time and accuracy) and PCA (maximum accuracy at high K). We also compared the WCD, BCD, Fisher and Elbow heuristics to find the optimal K, concluding that the best choice depends on the balance between simplicity and separation between groups.
 
@@ -551,7 +551,7 @@ The **combined color + shape searches** showed that combining two algorithms can
 
 **Recommendations for real applications**
 
-- *Shape classification (KNN):* use K=2 with raw features and Euclidean/Manhattan distance (accuracy > 90 %); avoid cropped images if shape is a priority.
+- *Shape classification (KNN):* use K=2 with raw features and Euclidean/Manhattan distance (accuracy > 90 % before the correction in section 7); avoid cropped images if shape is a priority.
 - *Color extraction (K-Means):* prefer k-means++ initialization (speed/accuracy balance) or PCA (maximum accuracy with K ≥ 8); crop images whenever possible to remove background noise.
 - *Combined searches:* use the original images to preserve shape information, even at the cost of lower color accuracy.
 
@@ -572,7 +572,7 @@ In short, this project helped us better understand the strengths and limitations
 
 ## 7. Evaluation corrections (errata)
 
-*Added after the original submission. While reviewing the code to publish this project we found two problems in how KNN was evaluated. This section explains what was wrong, what we changed, and which conclusions are affected.*
+*Added after the original submission. While reviewing the code to publish this project we found three problems in how KNN was evaluated. This section explains what was wrong, what we changed, and which conclusions are affected.*
 
 ### 7.1 What we found
 
@@ -580,17 +580,19 @@ In short, this project helped us better understand the strengths and limitations
 
 **Problem 2 – invalid cropped training set.** Crop windows (`upper`, `lower`) only exist for the 180 images of the extended dataset. The original code applied them to the whole training set (`crop_images(train_imgs, upper, lower)`). Two things went wrong: `zip` silently truncated the training set to 180 images, and each of them was cropped with the window belonging to a *different* image, because the datasets are shuffled with different permutations. The "cropped training set" was therefore 180 arbitrary windows, not the cropped version of the training images. The same construction was used for the cropped test set (`test_cropped_resized`, 180 images paired with 851 labels, with accuracy divided by 851). The KNN accuracies with cropped images (~20 %) therefore mix the real effect of cropping with a broken training set, and cannot be attributed to cropping.
 
+**Problem 3 – duplicates of the test images in the training set.** `test_imgs` comes from a separate folder, but 223 training images are pixel-identical to an image in it. The original accuracy on `test_imgs` was therefore slightly too high.
+
 A related bug was fixed in the same review: the interactive search on the test set was passing `imgs` instead of `test_imgs`.
 
-**What is not affected.** KNN on `test_imgs` (test images come from `images/test`, a separate folder) and all K-Means color results, including the improvement from cropping: the cropped images used for color are built from `imgs` with their own windows and are aligned with their ground truth.
+**What is not affected.** All K-Means color results, including the improvement from cropping: the cropped images used for color are built from `imgs` with their own windows and are aligned with their ground truth.
 
 ### 7.2 Impact on the original conclusions
 
 | Claim in the original report | Status |
 |---|---|
 | KNN reaches 100 % on `imgs` with K=2 | **Artifact** of problem 1; not a valid accuracy |
-| K=2 is the optimal K | **Not supported** by `imgs`; on `test_imgs` raw accuracy stays between 88.8 % and 92.1 % for every K from 2 to 10 (best: K=2, cosine, 92.13 %) |
-| Raw features outperform mean-based features | **Still holds** on `test_imgs` (~90 % vs at most ~53 %) |
+| K=2 is the optimal K | **Not supported** by `imgs`; on `test_imgs`, without duplicates, raw accuracy stays between 86.4 % and 89.2 % for every K from 2 to 10 (best: K=7, Manhattan, 89.19 %; originally K=2, cosine, 92.13 %) |
+| Raw features outperform mean-based features | **Still holds** on `test_imgs` (at least 86 % vs at most ~47 %) |
 | Cropped images reduce KNN accuracy to ~20 % | **Not valid** (problem 2); see Tables 7.2 and 7.3 |
 | Cropping removes the strap, so a flip-flop is classified as a bag | **Hypothesis only**; not demonstrated by the original runs |
 | Cropping improves color classification | **Still holds** (K-Means results unaffected) |
@@ -610,15 +612,53 @@ A related bug was fixed in the same review: the interactive search on the test s
 
 <!-- CORRECTED-RESULTS:START -->
 
-_Run option 9 and then `python src/update_report_tables.py` to fill this section._
+**Overlap found and removed:** 180 training images were also part of the extended dataset (`imgs`, 180 images) and 223 were also part of `test_imgs` (851 images). Corrected runs: protocol `v2-no-overlap`.
+
+**Table 7.1 – KNN on `imgs`, raw features, mean accuracy over K = 2…10**
+
+| Metric | Original (with overlap) | Corrected |
+|---|---|---|
+| euclidean | 86.36 % | 68.27 % |
+| manhattan | 85.68 % | 67.53 % |
+| cosine | 86.98 % | 71.30 % |
+
+Best single run, corrected: K=5, cosine, raw: 73.33 % (original: K=2, 100.00 %). Raw-feature accuracy over all K and metrics ranges from 63.89 % to 73.33 %. Training set: 2148 images, test set: 180.
+
+**Table 7.2 – Full vs cropped images, like-for-like (stratified cross-validation on the extended dataset, raw features, mean accuracy over K = 2…10)**
+
+| Metric | full->full | cropped->cropped | full->cropped |
+|---|---|---|---|
+| euclidean | 64.32 % | 42.41 % | 18.21 % |
+| manhattan | 65.80 % | 45.99 % | 17.72 % |
+| cosine | 61.23 % | 41.91 % | 16.30 % |
+
+180 images, 5-fold cross-validation: a test image is never in the training folds. `full->cropped` trains on full images and queries with the cropped version of the held-out ones.
+
+**Table 7.3 – KNN on cropped `imgs`: training on all full training images (overlap removed), querying with cropped images; raw features, mean accuracy over K = 2…10**
+
+| Metric | Original (broken cropped training set) | Corrected |
+|---|---|---|
+| euclidean | 20.43 % | 5.25 % |
+| manhattan | 21.48 % | 8.09 % |
+| cosine | 18.77 % | 13.40 % |
+
+**Table 7.4 – KNN on `test_imgs` (duplicates removed from the training set), raw features**
+
+| Metric | Mean accuracy over K = 2…10 |
+|---|---|
+| euclidean | 87.61 % |
+| manhattan | 88.08 % |
+| cosine | 87.36 % |
+
+Across every K and metric the accuracy ranges from 86.37 % to 89.19 %.
 
 <!-- CORRECTED-RESULTS:END -->
 
 ### 7.5 Updated conclusions
 
-- The honest estimate of KNN shape accuracy is the one measured on `test_imgs`: about 90 %, with raw features and any of the three metrics. The 100 % figure on `imgs` should not be used.
-- K has little influence on `test_imgs` (88.8–92.1 %). K=2 is not a special choice; the "lower K is better" trend came from the overlap.
-- The effect of cropping on shape recognition must be read from Tables 7.2 and 7.3, not from the original ~20 % figures. The original recommendation to avoid cropped images for KNN is retained only as a hypothesis until those tables support it.
+- The honest estimate of KNN shape accuracy is the one measured on `test_imgs`: about 88 % on average and 89.2 % at best, with raw features and any of the three metrics. The 100 % figure on `imgs` should not be used.
+- K has little influence on `test_imgs` (86.4–89.2 %). K=2 is not a special choice; the "lower K is better" trend came from the overlap.
+- Cropping does lower shape accuracy: from about 64 % to about 43 % in the like-for-like comparison (Table 7.2). The original ~20 % figures should not be used.
 - All K-Means and color conclusions are unchanged.
 
 ### 7.6 Lesson learned

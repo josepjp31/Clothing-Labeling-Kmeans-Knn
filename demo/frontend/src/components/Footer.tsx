@@ -1,4 +1,4 @@
-const REPO_URL = "https://github.com/josepjp31/Clothing-Labeling-Kmeans-Knn";
+const REPO_URL = "https://github.com/fr0stR/clothing-labeler";
 const DATASET_URL = "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small";
 
 export default function Footer() {

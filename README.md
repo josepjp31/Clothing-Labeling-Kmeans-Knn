@@ -7,7 +7,9 @@ Automatic **color** and **shape** labeling of clothing images using two classic 
 
 Labels from both models are combined into a small **image search engine**: *"show me blue shorts"*, *"black socks"*, *"green things"*.
 
-> Artificial Intelligence course project (Group 74) · Python · NumPy · SciPy · Matplotlib
+**[Project page](https://fr0str.github.io/clothing-labeler/)** · **[Live demo](https://clothing-labeling-kmeans-knn.vercel.app)** · **[Report](docs/REPORT.md)**
+
+> Artificial Intelligence course project, Universitat Autònoma de Barcelona, 2025 (Group 74) · Python · NumPy · SciPy · Matplotlib
 
 ![Dataset samples](figures/dataset_samples.png)
 
@@ -15,15 +17,15 @@ Labels from both models are combined into a small **image search engine**: *"sho
 
 | Task | Best configuration | Result |
 |---|---|---|
-| Shape (KNN), `test_imgs` (851 images) | raw pixels, K=2, Euclidean / Manhattan | **> 90 %** accuracy |
-| Shape (KNN), any K = 2…10 | raw pixels, any metric | 88.8–92.1 % on `test_imgs`; K barely matters |
+| Shape (KNN), `test_imgs` (851 images) | raw pixels, K=7, Manhattan | **89.2 %** accuracy |
+| Shape (KNN), any K = 2…10 | raw pixels, any metric | 86.4–89.2 % on `test_imgs`; K barely matters |
 | Color (K-Means), cropped images | random / k-means++ / PCA init, K = 9–10 | **~64–68 %** color F1 |
 | Color (K-Means), full images | custom / k-means++ init, K = 5–9 | ~55–58 % color F1 |
 
 Main findings:
 
-- **Simple wins for shape:** raw grayscale pixels with a low K beat every compressed feature set I tried (`mean_halves`, `grayscale_mean`, …) by a wide margin.
-- **Cropping helps color:** removing the background gives K-Means cleaner colors (+~10 points). Its effect on shape recognition is measured with a cross-validated comparison (see [report, section 7](docs/REPORT.md#7-evaluation-corrections-errata)); the first version of that experiment was flawed.
+- **Simple wins for shape:** raw grayscale pixels beat every compressed feature set we tried (`mean_halves`, `grayscale_mean`, …) by a wide margin.
+- **Cropping helps color:** removing the background gives K-Means cleaner colors (+~10 points). For shape it does the opposite: accuracy drops by about 20 points in a cross-validated comparison (see [report, section 7](docs/REPORT.md#7-evaluation-corrections-errata)); the first version of that experiment was flawed.
 - **Init matters for K-Means:** k-means++ gives the best speed/accuracy balance; PCA init reaches the highest accuracy at high K but is the slowest.
 
 ## How it works
@@ -88,8 +90,8 @@ The full analysis (all datasets, all plots, discussion) is in the **[project rep
 ## Usage
 
 ```bash
-git clone https://github.com/<your-user>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/fr0stR/clothing-labeler.git
+cd clothing-labeler
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -126,7 +128,7 @@ It can take **several hours**. Every stage is saved as soon as it finishes, a fa
 
 ## Data
 
-The dataset is **not included** in this repository. See [`images/README.md`](images/README.md) for where to obtain it and the expected layout (`images/train`, `images/test`, `images/gt.json`). It contains clothing images of 9 shape classes (Dresses, Flip Flops, Jeans, Sandals, Shirts, Shorts, Socks, Handbags, Heels) with shape and color ground-truth labels.
+The dataset is **not included** in this repository. The program expects it in `images/train`, `images/test` and `images/gt.json`. The photos are a subset of [Fashion Product Images (Small)](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small); the labels come from the course. It contains clothing images of 9 shape classes (Dresses, Flip Flops, Jeans, Sandals, Shirts, Shorts, Socks, Handbags, Heels) with shape and color ground-truth labels.
 
 ## Repository structure
 
@@ -140,20 +142,20 @@ The dataset is **not included** in this repository. See [`images/README.md`](ima
 │   ├── KNN.py             # KNN classifier
 │   ├── Kmeans.py          # K-Means clustering
 │   └── utils.py, utils_data.py, …
+├── demo/                  # web demo (FastAPI + React)
 ├── test/                  # test cases for KNN and K-Means
-├── images/                # dataset (train / test) — not versioned in full
+├── images/                # dataset (train / test), not included
 ├── figures/               # generated plots (option 9)
 ├── results/               # generated JSON results (option 9)
 └── docs/
     ├── REPORT.md          # full project report (English)
-    ├── report_ca.pdf      # original report (Catalan)
-    ├── presentation.pdf   # slides
+    ├── Informe_grup 74.pdf  # original report (Catalan)
     └── images/            # two static diagrams used in the README / report
 ```
 
 ## Evaluation correction
 
-While preparing this repository we found two errors in the original KNN evaluation: the extended dataset (`imgs`) was also part of the KNN training set (which produced a 100 % accuracy by construction), and the cropped training set was built with the crop windows of other images. Both are fixed in this version and fully documented in [section 7 of the report](docs/REPORT.md#7-evaluation-corrections-errata), including which conclusions of the original submission no longer hold. K-Means color results were not affected.
+While preparing this repository we found three errors in the original KNN evaluation: the extended dataset (`imgs`) was also part of the KNN training set (which produced a 100 % accuracy by construction), 223 training images were duplicates of images in `test_imgs` (which raised the best result from 89.2 % to 92.1 %), and the cropped training set was built with the crop windows of other images. All are fixed in this version and fully documented in [section 7 of the report](docs/REPORT.md#7-evaluation-corrections-errata), including which conclusions of the original submission no longer hold. K-Means color results were not affected.
 
 ## Known limitations
 
@@ -168,6 +170,8 @@ While preparing this repository we found two errors in the original KNN evaluati
 - Alejandro Zorrilla Bejarano
 - Roger Salcedo Roquet
 
+We did the whole project together. This is a copy of [the repository prepared by Josep](https://github.com/josepjp31/Clothing-Labeling-Kmeans-Knn).
+
 ## License
 
-Add a license of your choice (e.g. MIT). Check that the course material and dataset allow public redistribution before publishing.
+The code has no open-source license: all rights belong to its authors. The photos in `demo/artifacts` are by Param Aggarwal, under the MIT License (see [attribution](demo/artifacts/README.md)).

@@ -106,7 +106,7 @@ def build():
 
     # --- Table 4: test_imgs sanity check
     st = load('knn_test-imgs')
-    out.append('**Table 7.4 – KNN on `test_imgs` (separate folder, not affected), raw features**\n')
+    out.append('**Table 7.4 – KNN on `test_imgs` (duplicates removed from the training set), raw features**\n')
     if st:
         cor = raw_means(st)
         lo, hi = raw_range(st)
