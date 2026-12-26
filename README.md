@@ -90,8 +90,8 @@ The full analysis (all datasets, all plots, discussion) is in the **[project rep
 ## Usage
 
 ```bash
-git clone https://github.com/fr0stR/clothing-labeler.git
-cd clothing-labeler
+git clone https://github.com/josepjp31/Clothing-Labeling-Kmeans-Knn.git
+cd Clothing-Labeling-Kmeans-Knn
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -170,7 +170,7 @@ While preparing this repository we found three errors in the original KNN evalua
 - Alejandro Zorrilla Bejarano
 - Roger Salcedo Roquet
 
-We did the whole project together. This is a copy of [the repository prepared by Josep](https://github.com/josepjp31/Clothing-Labeling-Kmeans-Knn).
+We did the whole project together. Josep Montoro and Roger Salcedo later prepared this public version together: Josep cleaned up the code and the report, and Roger built the web demo and the project page. The same code is also published in [Roger's repository](https://github.com/fr0stR/clothing-labeler); both repositories share the same [project page](https://fr0str.github.io/clothing-labeler/) and [live demo](https://clothing-labeling-kmeans-knn.vercel.app).
 
 ## License
 
